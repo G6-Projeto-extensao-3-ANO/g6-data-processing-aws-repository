@@ -1,6 +1,8 @@
+
 from awsglue.dynamicframe import DynamicFrame
 from datetime import datetime
 import json
+
 
 class Padronization:
 
@@ -42,6 +44,25 @@ class Padronization:
 
         return dnf.map(f=normalize)
 
+    def _normalize_float(
+        self,
+        dnf: DynamicFrame,
+        column: str
+    ) -> DynamicFrame:
+
+        def normalize(record):
+            value = record.get(column)
+
+            if value is not None:
+                try:
+                    record[column] = float(value)
+                except (ValueError, TypeError):
+                    record[column] = None
+
+            return record
+
+        return dnf.map(f=normalize)
+
     def _normalize_datetime(
         self,
         dnf: DynamicFrame,
@@ -58,12 +79,19 @@ class Padronization:
                     if isinstance(value, datetime):
                         parsed = value
                     else:
-                        parsed = datetime.strptime(
-                            str(value).strip(),
-                            input_format
-                        )
+                        value = str(value).strip()
 
-                    record[column] = parsed.strftime(output_format)
+                        try:
+                            parsed = datetime.fromisoformat(value)
+                        except ValueError:
+                            parsed = datetime.strptime(
+                                value,
+                                input_format
+                            )
+
+                    record[column] = parsed.strftime(
+                        output_format
+                    )
 
                 except (ValueError, TypeError):
                     record[column] = None

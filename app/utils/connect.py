@@ -1,5 +1,5 @@
 from pyspark.sql import SparkSession
-from awsglue.dynamic_frame import DynamicFrame
+from awsglue.dynamicframe import DynamicFrame
 from awsglue.context import GlueContext
 
 
