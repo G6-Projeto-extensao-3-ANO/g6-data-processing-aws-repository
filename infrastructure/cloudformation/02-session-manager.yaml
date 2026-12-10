@@ -10,7 +10,7 @@ Resources:
         - Key: InstanceIds
           Values:
             - Fn::ImportValue: Data-Processing-InstanceId
-
+      # Teste
       Parameters:
         commands:
           - systemctl enable amazon-ssm-agent
